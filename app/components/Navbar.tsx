@@ -28,7 +28,7 @@ export default function Navbar() {
             <li className="nav-item">
               <Link href="/explore" className="nav-link">
                 <i className="bi bi-lightbulb me-1"></i>
-                Inspirasi
+                News
               </Link>
             </li>
           </ul>
