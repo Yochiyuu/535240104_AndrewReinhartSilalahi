@@ -1,0 +1,20 @@
+// /prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// [Soal 17] Buat tabel untuk menyimpan item
+model Expense {
+  id          String   @id @default(cuid())
+  deskripsi   String
+  jumlah      Int
+  kategori    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
