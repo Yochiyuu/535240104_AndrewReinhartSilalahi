@@ -1,16 +1,12 @@
-// /app/api/expenses/route.ts
 import { PrismaClient } from "@prisma/client";
 import { NextResponse } from "next/server";
 
-// Buat satu instance PrismaClient untuk digunakan
 const prisma = new PrismaClient();
 
-// [Soal 3c] API Route - GET (Read All)
-// Fungsi ini akan mengambil SEMUA data expenses
 export async function GET() {
   try {
     const expenses = await prisma.expense.findMany({
-      orderBy: { createdAt: "desc" }, // Urutkan dari yg terbaru
+      orderBy: { createdAt: "desc" },
     });
     return NextResponse.json(expenses);
   } catch (error) {
@@ -21,8 +17,6 @@ export async function GET() {
   }
 }
 
-// [Soal 3c] API Route - POST (Create)
-// Fungsi ini untuk membuat data expense BARU
 export async function POST(request: Request) {
   try {
     const body = await request.json();

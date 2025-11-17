@@ -1,9 +1,7 @@
-// /app/expenses/page.tsx
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-// Interface tetap sama
 interface ExpenseItem {
   id: string;
   deskripsi: string;
@@ -11,7 +9,6 @@ interface ExpenseItem {
   kategori: string;
 }
 
-// Helper formatRupiah tetap sama
 const formatRupiah = (angka: number) => {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -27,82 +24,62 @@ export default function ExpensesPage() {
   const [kategori, setKategori] = useState("Makanan");
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fungsi untuk memuat data dari API
   const loadExpenses = async () => {
     setIsLoading(true);
-    const res = await fetch("/api/expenses"); // Fetch ke API route
+    const res = await fetch("/api/expenses");
     const data = await res.json();
     setExpenses(data);
     setIsLoading(false);
   };
 
-  // [DIUBAH] Load data dari DB (via API) saat komponen dimuat
   useEffect(() => {
     loadExpenses();
   }, []);
 
-  // =============================================================
-  // [Soal 4a] [PERBAIKAN BUG] Fungsi 'Create' yang lebih efisien
-  // =============================================================
   const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!deskripsi || jumlah <= 0) return;
 
     const newItem = { deskripsi, jumlah, kategori };
 
-    // Kirim data ke API route POST dan simpan responsnya
     const res = await fetch("/api/expenses", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(newItem),
     });
 
-    // Cek apakah API call berhasil
     if (res.ok) {
-      const newExpense: ExpenseItem = await res.json(); // Ambil item baru yg sudah dibuat (lengkap dgn ID)
+      const newExpense: ExpenseItem = await res.json();
 
-      // [FIX] Update state secara lokal. TIDAK memanggil loadExpenses() lagi.
-      setExpenses([newExpense, ...expenses]); // Tambahkan item baru ke atas list
+      setExpenses([newExpense, ...expenses]);
 
-      // Reset form
       setDeskripsi("");
       setJumlah(0);
       setKategori("Makanan");
     } else {
-      // Jika gagal, beri tahu user
       alert("Gagal menambahkan data. Coba lagi.");
     }
   };
 
-  // =============================================================
-  // [Soal 4b] [PERBAIKAN BUG] Fungsi 'Delete' yang lebih aman
-  // =============================================================
   const handleDeleteExpense = async (id: string) => {
     if (window.confirm("Apakah Anda yakin ingin menghapus pengeluaran ini?")) {
-      // Kirim request DELETE ke API route dan simpan responsnya
       const res = await fetch(`/api/expenses/${id}`, {
         method: "DELETE",
       });
 
-      // Cek apakah API call berhasil
       if (res.ok) {
-        // [FIX] Hanya update state jika di database sudah benar-benar terhapus
         setExpenses(expenses.filter((expense) => expense.id !== id));
       } else {
-        // Jika gagal, beri tahu user
         alert("Gagal menghapus data. Coba lagi.");
       }
     }
   };
 
-  // Hitung total (tidak berubah)
   const totalPengeluaran = expenses.reduce(
     (total, item) => total + item.jumlah,
     0
   );
 
-  // --- JSX (Tampilan) ---
-  // (Seluruh JSX di bawah ini sama persis, tidak ada perubahan)
   return (
     <div className="container mt-4">
       <div className="row g-4">
@@ -225,4 +202,3 @@ export default function ExpensesPage() {
     </div>
   );
 }
-  

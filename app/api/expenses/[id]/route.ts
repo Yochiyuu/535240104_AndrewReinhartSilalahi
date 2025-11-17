@@ -1,19 +1,19 @@
-// /app/api/expenses/[id]/route.ts
 import { PrismaClient } from "@prisma/client";
 import { NextResponse } from "next/server";
 
 const prisma = new PrismaClient();
 
-// [BARU] API Route - GET (Read One)
-// Fungsi ini untuk mengambil SATU data spesifik berdasarkan ID
-// (Penting untuk halaman Edit nanti)
-export async function GET(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+function getIdFromRequest(request: Request) {
+  const url = new URL(request.url);
+  const pathParts = url.pathname.split("/");
+  return pathParts[pathParts.length - 1];
+}
+
+export async function GET(request: Request) {
   try {
+    const id = getIdFromRequest(request);
     const expense = await prisma.expense.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     });
     if (!expense) {
       return NextResponse.json(
@@ -30,16 +30,12 @@ export async function GET(
   }
 }
 
-// [Soal 3c] API Route - PUT (Update/Edit)
-// Fungsi ini untuk meng-update data berdasarkan ID
-export async function PUT(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function PUT(request: Request) {
   try {
+    const id = getIdFromRequest(request);
     const body = await request.json();
     const updatedExpense = await prisma.expense.update({
-      where: { id: params.id },
+      where: { id: id },
       data: {
         deskripsi: body.deskripsi,
         jumlah: body.jumlah,
@@ -55,15 +51,11 @@ export async function PUT(
   }
 }
 
-// [Soal 3c] API Route - DELETE
-// Fungsi ini untuk menghapus data berdasarkan ID
-export async function DELETE(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+export async function DELETE(request: Request) {
   try {
+    const id = getIdFromRequest(request);
     await prisma.expense.delete({
-      where: { id: params.id },
+      where: { id: id },
     });
     return NextResponse.json(
       { message: "Data berhasil dihapus" },
