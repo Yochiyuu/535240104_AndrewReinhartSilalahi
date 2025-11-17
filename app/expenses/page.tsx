@@ -1,7 +1,9 @@
+// /app/expenses/page.tsx
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+// Interface tetap sama
 interface ExpenseItem {
   id: string;
   deskripsi: string;
@@ -9,6 +11,7 @@ interface ExpenseItem {
   kategori: string;
 }
 
+// Helper formatRupiah tetap sama
 const formatRupiah = (angka: number) => {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -19,64 +22,95 @@ const formatRupiah = (angka: number) => {
 
 export default function ExpensesPage() {
   const [expenses, setExpenses] = useState<ExpenseItem[]>([]);
-
   const [deskripsi, setDeskripsi] = useState("");
   const [jumlah, setJumlah] = useState(0);
   const [kategori, setKategori] = useState("Makanan");
-
   const [isLoading, setIsLoading] = useState(true);
-  const STORAGE_KEY = "my-expenses-list";
 
-  useEffect(() => {
-    const dataTersimpan = localStorage.getItem(STORAGE_KEY);
-    if (dataTersimpan) {
-      setExpenses(JSON.parse(dataTersimpan));
-    }
+  // Fungsi untuk memuat data dari API
+  const loadExpenses = async () => {
+    setIsLoading(true);
+    const res = await fetch("/api/expenses"); // Fetch ke API route
+    const data = await res.json();
+    setExpenses(data);
     setIsLoading(false);
+  };
+
+  // [DIUBAH] Load data dari DB (via API) saat komponen dimuat
+  useEffect(() => {
+    loadExpenses();
   }, []);
 
-  useEffect(() => {
-    if (!isLoading) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
-    }
-  }, [expenses, isLoading]);
-
-  const handleAddExpense = (e: React.FormEvent) => {
+  // =============================================================
+  // [Soal 4a] [PERBAIKAN BUG] Fungsi 'Create' yang lebih efisien
+  // =============================================================
+  const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!deskripsi || jumlah <= 0) return; 
+    if (!deskripsi || jumlah <= 0) return;
 
-    const newItem: ExpenseItem = {
-      id: Date.now().toString(),
-      deskripsi,
-      jumlah,
-      kategori,
-    };
+    const newItem = { deskripsi, jumlah, kategori };
 
-    setExpenses([newItem, ...expenses]);
+    // Kirim data ke API route POST dan simpan responsnya
+    const res = await fetch("/api/expenses", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newItem),
+    });
 
-    setDeskripsi("");
-    setJumlah(0);
-    setKategori("Makanan");
+    // Cek apakah API call berhasil
+    if (res.ok) {
+      const newExpense: ExpenseItem = await res.json(); // Ambil item baru yg sudah dibuat (lengkap dgn ID)
+
+      // [FIX] Update state secara lokal. TIDAK memanggil loadExpenses() lagi.
+      setExpenses([newExpense, ...expenses]); // Tambahkan item baru ke atas list
+
+      // Reset form
+      setDeskripsi("");
+      setJumlah(0);
+      setKategori("Makanan");
+    } else {
+      // Jika gagal, beri tahu user
+      alert("Gagal menambahkan data. Coba lagi.");
+    }
   };
 
-  const handleDeleteExpense = (id: string) => {
-    const sisaExpenses = expenses.filter((expense) => expense.id !== id);
-    setExpenses(sisaExpenses);
+  // =============================================================
+  // [Soal 4b] [PERBAIKAN BUG] Fungsi 'Delete' yang lebih aman
+  // =============================================================
+  const handleDeleteExpense = async (id: string) => {
+    if (window.confirm("Apakah Anda yakin ingin menghapus pengeluaran ini?")) {
+      // Kirim request DELETE ke API route dan simpan responsnya
+      const res = await fetch(`/api/expenses/${id}`, {
+        method: "DELETE",
+      });
+
+      // Cek apakah API call berhasil
+      if (res.ok) {
+        // [FIX] Hanya update state jika di database sudah benar-benar terhapus
+        setExpenses(expenses.filter((expense) => expense.id !== id));
+      } else {
+        // Jika gagal, beri tahu user
+        alert("Gagal menghapus data. Coba lagi.");
+      }
+    }
   };
 
+  // Hitung total (tidak berubah)
   const totalPengeluaran = expenses.reduce(
     (total, item) => total + item.jumlah,
     0
   );
 
+  // --- JSX (Tampilan) ---
+  // (Seluruh JSX di bawah ini sama persis, tidak ada perubahan)
   return (
     <div className="container mt-4">
       <div className="row g-4">
+        {/* === KOLOM FORM === */}
         <div className="col-lg-4">
           <h3>
             <i className="bi bi-plus-circle me-2"></i>Tambah Pengeluaran
           </h3>
-
           <div className="card shadow-sm">
             <div className="card-body">
               <form onSubmit={handleAddExpense}>
@@ -101,7 +135,7 @@ export default function ExpensesPage() {
                     type="number"
                     id="jumlah"
                     className="form-control"
-                    value={jumlah || ""} 
+                    value={jumlah || ""}
                     onChange={(e) => setJumlah(Number(e.target.value))}
                     placeholder="Misal: 25000"
                   />
@@ -124,20 +158,19 @@ export default function ExpensesPage() {
                   </select>
                 </div>
                 <button type="submit" className="btn btn-primary w-100">
-                  <i className="bi bi-plus-lg me-2"></i>
-                  Tambah
+                  <i className="bi bi-plus-lg me-2"></i> Tambah
                 </button>
               </form>
             </div>
           </div>
         </div>
 
+        {/* === KOLOM LIST === */}
         <div className="col-lg-8">
           <h3>
             <i className="bi bi-wallet2 me-2"></i>Daftar Pengeluaran
           </h3>
 
-          {/* Tampilan Total Pengeluaran */}
           <div className="card bg-light shadow-sm mb-3">
             <div className="card-body text-center">
               <h5 className="card-title">Total Pengeluaran</h5>
@@ -148,7 +181,7 @@ export default function ExpensesPage() {
           </div>
 
           {isLoading ? (
-            <div className="alert alert-info">Memuat data...</div>
+            <div className="alert alert-info">Memuat data dari database...</div>
           ) : expenses.length === 0 ? (
             <div className="alert alert-info">Belum ada pengeluaran.</div>
           ) : (
@@ -168,11 +201,11 @@ export default function ExpensesPage() {
                     </span>
 
                     <Link
-                      href={`/expenses/${item.id}`}
-                      className="btn btn-outline-primary btn-sm me-2"
-                      title="Lihat Detail"
+                      href={`/expenses/edit/${item.id}`}
+                      className="btn btn-outline-warning btn-sm me-2"
+                      title="Edit"
                     >
-                      <i className="bi bi-eye"></i>
+                      <i className="bi bi-pencil-square"></i>
                     </Link>
 
                     <button
@@ -192,3 +225,4 @@ export default function ExpensesPage() {
     </div>
   );
 }
+  
