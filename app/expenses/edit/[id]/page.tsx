@@ -61,7 +61,6 @@ export default function EditExpensePage() {
             <i className="bi bi-pencil-square me-2"></i>Edit Pengeluaran
           </h3>
 
-          {/* Form ini sama seperti form 'create', tapi diisi data */}
           <div className="card shadow-sm">
             <div className="card-body">
               <form onSubmit={handleUpdateExpense}>
@@ -73,7 +72,7 @@ export default function EditExpensePage() {
                     type="text"
                     id="deskripsi"
                     className="form-control"
-                    value={deskripsi} // Tampilkan data yg di-load
+                    value={deskripsi}
                     onChange={(e) => setDeskripsi(e.target.value)}
                   />
                 </div>
@@ -85,7 +84,7 @@ export default function EditExpensePage() {
                     type="number"
                     id="jumlah"
                     className="form-control"
-                    value={jumlah || ""} // Tampilkan data yg di-load
+                    value={jumlah || ""}
                     onChange={(e) => setJumlah(Number(e.target.value))}
                   />
                 </div>
@@ -96,7 +95,7 @@ export default function EditExpensePage() {
                   <select
                     id="kategori"
                     className="form-select"
-                    value={kategori} // Tampilkan data yg di-load
+                    value={kategori}
                     onChange={(e) => setKategori(e.target.value)}
                   >
                     <option value="Makanan">Makanan</option>
